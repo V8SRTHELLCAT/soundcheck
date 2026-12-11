@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soundcheck · a listening dashboard for Spotify</title>
+  <meta name="description" content="See your top artists, tracks, genres and listening hours. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121214'/%3E%3Cg fill='%231ed760'%3E%3Crect x='6' y='14' width='4' height='10' rx='2'/%3E%3Crect x='14' y='8' width='4' height='16' rx='2'/%3E%3Crect x='22' y='11' width='4' height='13' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f1f23"/><g fill="#1ed760"><rect x="6" y="14" width="4" height="10" rx="2"/><rect x="14" y="8" width="4" height="16" rx="2"/><rect x="22" y="11" width="4" height="13" rx="2"/></g></svg>
+      <span>Soundcheck</span>
+    </a>
+    <div class="who" id="who"></div>
+  </header>
+
+  <main>
+    <!-- Shown before anyone connects -->
+    <section id="landing" class="landing" hidden>
+      <h1>Your listening, at a glance.</h1>
+      <p class="lede">Top artists, top tracks, the genres you keep coming back to, and the hours you actually press play. Everything runs in your browser. No server, no tracking.</p>
+      <div class="actions">
+        <button id="connect" class="btn primary" type="button">Connect Spotify</button>
+        <a id="demo" class="btn" href="?demo">See a demo</a>
+      </div>
+      <p id="landing-error" class="error" role="alert" hidden></p>
+      <div id="setup" class="setup" hidden>
+        <h2>One-time setup</h2>
+        <p>This copy of Soundcheck doesn't have a Spotify client ID yet.</p>
+        <ol>
+          <li>Create an app at <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and choose <em>Web API</em>.</li>
+          <li>Add this page's address as a Redirect URI: <code id="redirect-uri"></code></li>
+          <li>Paste the app's Client ID into <code>config.js</code> and reload.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- The dashboard -->
+    <section id="dash" class="dash" hidden>
+      <p id="banner" class="banner" role="status" hidden></p>
+
+      <section class="block" aria-labelledby="recent-h">
+        <div class="block-head">
+          <h2 id="recent-h">Recently played</h2>
+          <p class="sub">Based on your last 50 plays</p>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>When you listen</h3>
+              <p class="sub">Plays by hour of day, in your local time</p>
+            </div>
+            <button class="toggle" type="button" data-table-for="clock" aria-pressed="false">Table</button>
+          </div>
+          <div class="chart" id="clock"></div>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="top-h">
+        <div class="block-head">
+          <h2 id="top-h">Your top</h2>
+          <fieldset class="segmented" id="range">
+            <legend class="sr-only">Time range</legend>
+            <label><input type="radio" name="range" value="short_term"><span>Last 4 weeks</span></label>
+            <label><input type="radio" name="range" value="medium_term" checked><span>Last 6 months</span></label>
+            <label><input type="radio" name="range" value="long_term"><span>Last year</span></label>
+          </fieldset>
+        </div>
+
+        <div class="top-grid" id="top">
+          <div class="card span-2">
+            <div class="card-head"><h3>Top artists</h3></div>
+            <ol class="artists" id="artists"></ol>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Top tracks</h3></div>
+            <ol class="tracks" id="tracks"></ol>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Top genres</h3>
+                <p class="sub">How many of your top 50 artists carry each genre</p>
+              </div>
+              <button class="toggle" type="button" data-table-for="genres" aria-pressed="false">Table</button>
+            </div>
+            <div class="chart" id="genres"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Data from the <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noopener">Spotify Web API</a>. Your login token stays in this browser.</p>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
